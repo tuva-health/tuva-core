@@ -478,7 +478,10 @@ final as (
        and matching_eligibility_member_months.data_source = source_rows.data_source
        and matching_eligibility_member_months._dq_claim_year = cast({{ date_part('year', inferred_claim_date_sql) }} as {{ dbt.type_int() }})
        and matching_eligibility_member_months._dq_claim_month = cast({{ date_part('month', inferred_claim_date_sql) }} as {{ dbt.type_int() }})
-    -- Give Redshift a hash key for both joins. Keep the null-safe checks so null and empty IDs stay distinct.
+    -- Both joins intentionally repeat the claim ID comparison. The COALESCE equality
+    -- gives Redshift a hash join key. Without it, Redshift chose nested loops.
+    -- COALESCE alone would match NULL to ''. The original check lets two NULLs
+    -- match while keeping NULL distinct from an empty string.
     left join diagnosis_code_flags
         on coalesce(source_rows._dq_claim_id_key, '') = coalesce(diagnosis_code_flags._dq_claim_id_key, '')
        and (
