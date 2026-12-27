@@ -174,7 +174,8 @@ models:
       - name: code_system
         description: Diagnosis code system for source_code and normalized_code.
       - name: source_code
-        description: Diagnosis code from the source claim after removing decimal formatting.
+        description: Diagnosis code from the source claim after removing decimal
+          points and surrounding whitespace and converting to upper case.
       - name: normalized_code
         description: Diagnosis code after matching to Tuva terminology.
       - name: data_source
@@ -213,7 +214,9 @@ models:
       - name: code_system
         description: Procedure code system for source_code and normalized_code.
       - name: source_code
-        description: Procedure code from the source claim.
+        description: Procedure code from the source claim. Header ICD procedure codes
+          have decimal points and surrounding whitespace removed and are converted
+          to upper case; HCPCS codes are passed through as supplied.
       - name: normalized_code
         description: Procedure code after matching to Tuva terminology.
       - name: ingest_datetime
@@ -602,37 +605,62 @@ models:
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/admit-source
+      - name: admit_source_description
+        description: Description of admit_source_code, derived from Tuva admit source
+          terminology.
       - name: admit_type_code
         description: Indicates the type of admission (inpatient claims only).
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/admit-type
+      - name: admit_type_description
+        description: Description of admit_type_code, derived from Tuva admit type
+          terminology.
       - name: discharge_disposition_code
         description: >
           Indicates the type of setting the patient was discharged to  (institutional inpatient claims only).
+          Returned as the two-digit Tuva terminology code; codes sent without a
+          leading zero are zero-padded before matching.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/discharge-disposition
+      - name: discharge_disposition_description
+        description: Description of discharge_disposition_code, derived from Tuva
+          discharge disposition terminology.
       - name: place_of_service_code
         description: Place of service for the claim (professional claims only).
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/place-of-service
+      - name: place_of_service_description
+        description: Description of place_of_service_code, derived from Tuva place of
+          service terminology.
       - name: bill_type_code
         description: Bill type code for the claim (institutional claims only).
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/bill-type
+      - name: bill_type_description
+        description: Description of bill_type_code, derived from Tuva bill type terminology.
       - name: drg_code_type
         description: 'The DRG system used for the claim.'
       - name: drg_code
         description: 'The DRG code on the claim.'
+      - name: drg_description
+        description: Description of the DRG code, derived from Tuva MS-DRG or APR-DRG
+          terminology.
+        description: >
+          The DRG code on the claim, as the three-digit Tuva terminology code. Codes
+          sent without leading zeros are zero-padded before matching.
       - name: revenue_center_code
         description: >
           Revenue center code for the claim line (institutional only and  typically multiple codes per claim).
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/revenue-center
+      - name: revenue_center_description
+        description: Description of revenue_center_code, derived from Tuva revenue
+          center terminology.
       - name: service_unit_quantity
         description: The number of units for the particular revenue center code.
         data_type: float
@@ -673,6 +701,10 @@ models:
           meta:
             terminology: https://thetuvaproject.com/terminology/provider
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
+      - name: rendering_tin
+        description: Rendering provider tax identification number (TIN).
+      - name: rendering_name
+        description: Rendering provider name.
       - name: billing_npi
         description: >
           Billing NPI for the claim (typically represents organization billing  the claim).
@@ -680,6 +712,10 @@ models:
           meta:
             terminology: https://thetuvaproject.com/terminology/provider
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
+      - name: billing_tin
+        description: Billing provider tax identification number (TIN).
+      - name: billing_name
+        description: Billing provider name.
       - name: facility_npi
         description: >
           Facility NPI for the claim (typically represents the facility where  services were performed).
@@ -687,6 +723,8 @@ models:
           meta:
             terminology: https://thetuvaproject.com/terminology/provider
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
+      - name: facility_name
+        description: Name of the facility where services were delivered, when available.
       - name: paid_date
         description: The date the claim was paid.
       - name: paid_amount
@@ -710,151 +748,151 @@ models:
           meta:
             terminology: https://thetuvaproject.com/terminology/code-type
       - name: diagnosis_code_1
-        description: 1st ICD (9 or 10) CM diagnosis code on the claim.
+        description: 1st ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_2
-        description: 2nd ICD (9 or 10) CM diagnosis code on the claim.
+        description: 2nd ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_3
-        description: 3rd ICD (9 or 10) CM diagnosis code on the claim.
+        description: 3rd ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_4
-        description: 4th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 4th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_5
-        description: 5th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 5th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_6
-        description: 6th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 6th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_7
-        description: 7th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 7th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_8
-        description: 8th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 8th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_9
-        description: 9th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 9th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_10
-        description: 10th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 10th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_11
-        description: 11th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 11th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_12
-        description: 12th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 12th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_13
-        description: 13th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 13th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_14
-        description: 14th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 14th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_15
-        description: 15th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 15th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_16
-        description: 16th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 16th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_17
-        description: 17th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 17th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_18
-        description: 18th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 18th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_19
-        description: 19th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 19th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_20
-        description: 20th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 20th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_21
-        description: 21st ICD (9 or 10) CM diagnosis code on the claim.
+        description: 21st ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_22
-        description: 22nd ICD (9 or 10) CM diagnosis code on the claim.
+        description: 22nd ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_23
-        description: 23rd ICD (9 or 10) CM diagnosis code on the claim.
+        description: 23rd ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_24
-        description: 24th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 24th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: diagnosis_code_25
-        description: 25th ICD (9 or 10) CM diagnosis code on the claim.
+        description: 25th ICD (9 or 10) CM diagnosis code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-cm
@@ -1015,151 +1053,151 @@ models:
           meta:
             terminology: https://thetuvaproject.com/terminology/code-type
       - name: procedure_code_1
-        description: 1st ICD (9 or 10) procedure code on the claim.
+        description: 1st ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_2
-        description: 2nd ICD (9 or 10) procedure code on the claim.
+        description: 2nd ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_3
-        description: 3rd ICD (9 or 10) procedure code on the claim.
+        description: 3rd ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_4
-        description: 4th ICD (9 or 10) procedure code on the claim.
+        description: 4th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_5
-        description: 5th ICD (9 or 10) procedure code on the claim.
+        description: 5th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_6
-        description: 6th ICD (9 or 10) procedure code on the claim.
+        description: 6th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_7
-        description: 7th ICD (9 or 10) procedure code on the claim.
+        description: 7th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_8
-        description: 8th ICD (9 or 10) procedure code on the claim.
+        description: 8th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_9
-        description: 9th ICD (9 or 10) procedure code on the claim.
+        description: 9th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_10
-        description: 10th ICD (9 or 10) procedure code on the claim.
+        description: 10th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_11
-        description: 11th ICD (9 or 10) procedure code on the claim.
+        description: 11th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_12
-        description: 12th ICD (9 or 10) procedure code on the claim.
+        description: 12th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_13
-        description: 13th ICD (9 or 10) procedure code on the claim.
+        description: 13th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_14
-        description: 14th ICD (9 or 10) procedure code on the claim.
+        description: 14th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_15
-        description: 15th ICD (9 or 10) procedure code on the claim.
+        description: 15th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_16
-        description: 16th ICD (9 or 10) procedure code on the claim.
+        description: 16th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_17
-        description: 17th ICD (9 or 10) procedure code on the claim.
+        description: 17th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_18
-        description: 18th ICD (9 or 10) procedure code on the claim.
+        description: 18th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_19
-        description: 19th ICD (9 or 10) procedure code on the claim.
+        description: 19th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_20
-        description: 20th ICD (9 or 10) procedure code on the claim.
+        description: 20th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_21
-        description: 21st ICD (9 or 10) procedure code on the claim.
+        description: 21st ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_22
-        description: 22nd ICD (9 or 10) procedure code on the claim.
+        description: 22nd ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_23
-        description: 23rd ICD (9 or 10) procedure code on the claim.
+        description: 23rd ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_24
-        description: 24th ICD (9 or 10) procedure code on the claim.
+        description: 24th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
       - name: procedure_code_25
-        description: 25th ICD (9 or 10) procedure code on the claim.
+        description: 25th ICD (9 or 10) procedure code on the claim, with decimal points and surrounding whitespace removed and converted to upper case.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/icd-10-pcs
@@ -1274,20 +1312,28 @@ models:
         description: Name of the payer
       - name: plan
         description: Name of the plan
-      - name: prescribing_provider_npi
-        description: >
-          NPI for the provider that wrote the prescription (e.g. priamry care  physician).
+      - name: prescribing_provider_id
+        description: Identifier for the provider who prescribed the medication. For
+          claims-derived pharmacy records, this is generally the prescribing
+          provider NPI.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/provider
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
-      - name: dispensing_provider_npi
-        description: >
-          NPI for the provider that dispensed the prescription (e.g. pharmacy).
+      - name: prescribing_provider_name
+        description: Name of the provider who prescribed the medication, derived from
+          provider terminology when available.
+      - name: dispensing_provider_id
+        description: Identifier for the provider or pharmacy that dispensed the
+          medication. This often identifies the dispensing pharmacy organization
+          rather than an individual pharmacist.
         config:
           meta:
             terminology: https://thetuvaproject.com/terminology/provider
             terminology_note: "**Note: this terminology set is too large to be loaded as a seed and is instead loaded from public cloud storage for supported adapters."
+      - name: dispensing_provider_name
+        description: Name of the provider or pharmacy that dispensed the medication,
+          derived from provider terminology when available.
       - name: dispensing_date
         description: Date the prescription was filled.
       - name: ndc_code
@@ -1295,6 +1341,9 @@ models:
         config:
           meta:
             terminology: https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory
+      - name: ndc_description
+        description: Description of ndc_code, derived from the selected CodeRx
+          packages terminology when available.
       - name: quantity
         description: Number of doses.
         data_type: integer
@@ -1311,6 +1360,9 @@ models:
       - name: allowed_amount
         description: >
           Contractual amount allowed to be paid by the payer + patient.
+      - name: charge_amount
+        description: Amount charged or billed by the pharmacy for the medication before
+          payer adjudication, discounts, or payment adjustments.
       - name: coinsurance_amount
         description: The total coinsurance charged on the claim by the provider.
       - name: copayment_amount
