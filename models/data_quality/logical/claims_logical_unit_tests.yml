@@ -1118,7 +1118,8 @@ unit_tests:
       Verifies exact lowercase medical claim and code-system contracts, exact
       professional applicability, and member-month eligibility matching with
       complete identity, date precedence, month overlap, and data-source
-      isolation. Open spans cover the tuva_last_run month but not later months,
+      isolation. Null and empty claim IDs keep separate code flags.
+      Open spans cover the tuva_last_run month but not later months,
       while finite future ends are capped at the same run date.
     model: data_quality__medical_claim_line_flags
     config:
@@ -1177,6 +1178,10 @@ unit_tests:
               select 'sentinel_code_collision', 'institutional', 'person', 'member', 'payer', 'plan', cast('2024-01-01' as date), cast('2024-01-01' as date), cast(null as date), '__dq_null__', '111', null, 'icd-10-cm', 'icd-10-pcs', 'D001', 'P001'
               union all
               select 'sentinel_code_collision', 'institutional', 'person', 'member', 'payer', 'plan', cast('2024-01-01' as date), cast('2024-01-01' as date), cast(null as date), null, '111', null, 'icd-10-cm', 'icd-10-pcs', 'BAD', 'BAD'
+              union all
+              select '', 'institutional', 'person', 'member', 'payer', 'plan', cast('2024-01-01' as date), cast('2024-01-01' as date), cast(null as date), 'source_a', '111', null, 'icd-10-cm', 'icd-10-pcs', 'D001', 'P001'
+              union all
+              select cast(null as {{ string_type }}), 'institutional', 'person', 'member', 'payer', 'plan', cast('2024-01-01' as date), cast('2024-01-01' as date), cast(null as date), 'source_a', '111', null, 'icd-10-cm', 'icd-10-pcs', 'BAD', 'BAD'
           {% endset %}
           select
                 cases.claim_id
@@ -1518,6 +1523,26 @@ unit_tests:
           diagnosis_code_1_invalid: 1
           procedure_code_1_to_25_invalid: 1
           no_matching_eligibility_span: null
+        - claim_id: ''
+          data_source: source_a
+          claim_type_invalid: 0
+          institutional_indicators_present_for_professional_claim: null
+          drg_code_type_invalid: null
+          diagnosis_code_type_invalid: 0
+          procedure_code_type_invalid: 0
+          diagnosis_code_1_invalid: 0
+          procedure_code_1_to_25_invalid: 0
+          no_matching_eligibility_span: 0
+        - claim_id: null
+          data_source: source_a
+          claim_type_invalid: 0
+          institutional_indicators_present_for_professional_claim: null
+          drg_code_type_invalid: null
+          diagnosis_code_type_invalid: 0
+          procedure_code_type_invalid: 0
+          diagnosis_code_1_invalid: 1
+          procedure_code_1_to_25_invalid: 1
+          no_matching_eligibility_span: 0
 
   - name: test_medical_claim_eligibility_match_requires_valid_as_of_date
     description: >
