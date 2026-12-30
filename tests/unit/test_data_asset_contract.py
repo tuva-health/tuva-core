@@ -102,7 +102,7 @@ def parse_seed_hooks():
     for family in (*FAMILY_FOLDERS, "synthetic_data"):
         for yaml_path in sorted((ROOT / "seeds" / family).rglob("*.yml")):
             seed_name = None
-            for line in yaml_path.read_text().splitlines():
+            for line in yaml_path.read_text(encoding="utf-8").splitlines():
                 name_match = re.match(r"^  - name: (\S+)$", line)
                 if name_match:
                     seed_name = name_match.group(1)
@@ -161,7 +161,7 @@ class DataAssetContractTest(unittest.TestCase):
     def test_grouper_primary_keys_reference_existing_columns(self):
         for family in ("condition", "procedure"):
             folder = ROOT / "seeds" / "value_sets" / f"{family}_grouper"
-            yaml_text = (folder / f"{family}_grouper_seeds.yml").read_text()
+            yaml_text = (folder / f"{family}_grouper_seeds.yml").read_text(encoding="utf-8")
             for suffix in ("", "_code_map"):
                 seed_name = f"tuva_{family}_grouper{suffix}"
                 with self.subTest(seed=seed_name):
@@ -172,7 +172,7 @@ class DataAssetContractTest(unittest.TestCase):
                     )
                     self.assertIsNotNone(keys_match, seed_name)
                     keys = re.findall(r"(?m)^          - (\S+)$", keys_match.group(1))
-                    with (folder / f"{seed_name}.csv").open(newline="") as handle:
+                    with (folder / f"{seed_name}.csv").open(encoding="utf-8", newline="") as handle:
                         header = next(csv.reader(handle))
                     self.assertTrue(set(keys).issubset(header), (seed_name, keys, header))
 
@@ -194,7 +194,7 @@ class DataAssetContractTest(unittest.TestCase):
             header = next(csv.reader(handle))
         self.assertEqual(header, SSA_FIPS_STATE_COUNTY_CROSSWALK_HEADER)
 
-        yaml_text = (seed_root / "terminology_seeds.yml").read_text()
+        yaml_text = (seed_root / "terminology_seeds.yml").read_text(encoding="utf-8")
         definition = seed_definition(
             yaml_text, "terminology__ssa_fips_state_county_crosswalk"
         )
@@ -207,7 +207,7 @@ class DataAssetContractTest(unittest.TestCase):
     def test_hcpcs_long_description_supports_full_cms_source_text(self):
         yaml_text = (
             ROOT / "seeds" / "terminology" / "terminology_seeds.yml"
-        ).read_text()
+        ).read_text(encoding="utf-8")
         definition = seed_definition(yaml_text, "terminology__hcpcs_level_2")
         self.assertIn("varchar(16777216)", definition)
         self.assertIn("varchar(max)", definition)
@@ -224,11 +224,11 @@ class DataAssetContractTest(unittest.TestCase):
                     self.assertEqual(next(csv.reader(handle)), expected_header)
 
     def test_asset_version_is_explicit_and_independent_from_package_version(self):
-        project_text = (ROOT / "dbt_project.yml").read_text()
+        project_text = (ROOT / "dbt_project.yml").read_text(encoding="utf-8")
         version_macro_path = (
             ROOT / "macros" / "system_utils" / "get_tuva_package_version.sql"
         )
-        version_macro = version_macro_path.read_text()
+        version_macro = version_macro_path.read_text(encoding="utf-8")
         project_version_match = re.search(
             r"(?m)^version: '([1-9][0-9]*\.[0-9]+\.[0-9]+"
             r"(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)'$",
@@ -257,7 +257,7 @@ class DataAssetContractTest(unittest.TestCase):
         )
         self.assertFalse(runtime_config_path.exists())
         macro_text = "\n".join(
-            path.read_text() for path in sorted((ROOT / "macros").rglob("*.sql"))
+            path.read_text(encoding="utf-8") for path in sorted((ROOT / "macros").rglob("*.sql"))
         )
         for forbidden_runtime_access in (
             "builtins." + "ref.config",
@@ -268,7 +268,7 @@ class DataAssetContractTest(unittest.TestCase):
 
         release_workflow = (
             ROOT / ".github" / "workflows" / "create-release.yml"
-        ).read_text()
+        ).read_text(encoding="utf-8")
         contract_command = "run: python3 tests/unit/test_data_asset_contract.py"
         self.assertEqual(release_workflow.count(contract_command), 1)
         self.assertLess(
@@ -285,7 +285,7 @@ class DataAssetContractTest(unittest.TestCase):
 
         for yaml_path in (ROOT / "seeds").rglob("*.yml"):
             self.assertNotRegex(
-                yaml_path.read_text(),
+                yaml_path.read_text(encoding="utf-8"),
                 r"(?m)^\s+data_asset:\s*$",
                 str(yaml_path),
             )
@@ -293,16 +293,16 @@ class DataAssetContractTest(unittest.TestCase):
     def test_loader_security_and_cross_cloud_contract(self):
         version_macro = (
             ROOT / "macros" / "system_utils" / "get_tuva_package_version.sql"
-        ).read_text()
+        ).read_text(encoding="utf-8")
         path_macro = (
             ROOT / "macros" / "cross_database_utils" / "versioned_seed_paths.sql"
-        ).read_text()
+        ).read_text(encoding="utf-8")
         load_macro = (
             ROOT / "macros" / "cross_database_utils" / "load_seed.sql"
-        ).read_text()
+        ).read_text(encoding="utf-8")
         path_test = (
             ROOT / "tests" / "data_assets" / "test_package_seed_paths.sql"
-        ).read_text()
+        ).read_text(encoding="utf-8")
 
         self.assertIn("macro get_tuva_package_version()", version_macro)
         self.assertNotIn("get_installed_" + "package_version", version_macro)
@@ -364,7 +364,7 @@ class DataAssetContractTest(unittest.TestCase):
         self.assertNotIn("macro postgres__load_seed", load_macro)
         self.assertNotIn("null ''\\\\N''", load_macro)
 
-        readme = (ROOT / "README.md").read_text()
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("Redshift loading uses `IAM_ROLE default`", readme)
         self.assertIn("`Content-Encoding: gzip`", readme)
         for forbidden in (
@@ -380,10 +380,10 @@ class DataAssetContractTest(unittest.TestCase):
     def test_bigquery_header_only_seed_materialization_contract(self):
         macro = (
             ROOT / "integration_tests" / "macros" / "bigquery_seed.sql"
-        ).read_text()
+        ).read_text(encoding="utf-8")
         integration_project = (
             ROOT / "integration_tests" / "dbt_project.yml"
-        ).read_text()
+        ).read_text(encoding="utf-8")
 
         self.assertIn(
             "macro bigquery_create_seed_relation(model, agate_table, relation)",
@@ -405,7 +405,7 @@ class DataAssetContractTest(unittest.TestCase):
         self.assertIn("search_order: ['integration_tests', 'dbt']", integration_project)
 
     def test_release_is_not_bound_to_data_asset_storage(self):
-        workflow = (ROOT / ".github" / "workflows" / "create-release.yml").read_text()
+        workflow = (ROOT / ".github" / "workflows" / "create-release.yml").read_text(encoding="utf-8")
         tag_step = workflow.index("- name: Create Tag")
         self.assertGreater(tag_step, workflow.index("- name: Check version change"))
         self.assertNotIn("data_assets.yml", workflow)
@@ -420,7 +420,7 @@ class DataAssetContractTest(unittest.TestCase):
             self.assertRegex(action_ref, r"^[0-9a-f]{40}$")
 
     def test_release_recovery_is_main_only_and_uses_current_main_commit(self):
-        workflow = (ROOT / ".github" / "workflows" / "create-release.yml").read_text()
+        workflow = (ROOT / ".github" / "workflows" / "create-release.yml").read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("concurrency:", workflow)
         self.assertIn('git show-ref --verify --quiet "refs/tags/${tag}"', workflow)

@@ -32,14 +32,14 @@ def executable_var_names():
     )
 
     for path in repository_files(SOURCE_SUFFIXES):
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         names.update(literal_var.findall(text))
         names.update(boolean_var.findall(text))
     return names
 
 
 def documented_core_var_names():
-    project_text = PROJECT_FILE.read_text()
+    project_text = PROJECT_FILE.read_text(encoding="utf-8")
     start_marker = "  ## Tuva Core variables\n"
     end_marker = "  ## Standalone package variables\n"
     if start_marker not in project_text or end_marker not in project_text:
@@ -56,7 +56,7 @@ def documented_core_var_names():
 
 
 def declared_root_var_names():
-    project_text = ROOT_PROJECT_FILE.read_text()
+    project_text = ROOT_PROJECT_FILE.read_text(encoding="utf-8")
     vars_block = project_text.split("\nvars:\n", 1)[1].split("\nmodel-paths:", 1)[0]
     return set(
         re.findall(
@@ -88,7 +88,7 @@ class DbtVarInventoryTest(unittest.TestCase):
         for path in repository_files(TEXT_SUFFIXES):
             if path.resolve() == this_file:
                 continue
-            text = path.read_text()
+            text = path.read_text(encoding="utf-8")
             for var_name in removed_vars:
                 self.assertNotIn(var_name, text, str(path.relative_to(ROOT)))
 
